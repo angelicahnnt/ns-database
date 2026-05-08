@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NS Database">
+<meta name="theme-color" content="#C4916B">
+<title>Nabillasyal — Product DB</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--p:#C4916B;--pl:#F5E6DA;--pd:#9E6B49;--bg:#FDF8F5;--sf:#FFF;--sf2:#FBF4EF;--sage:#8FA98C;--sagel:#EEF3EE;--bl:#E8C4B8;--bll:#FDF0EB;--tx:#3D2C24;--mu:#B09080;--br:#EDD9CC;--dg:#D45C5C}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:'Poppins',sans-serif}
+body{background:var(--bg);color:var(--tx);display:flex;flex-direction:column}
+.hdr{background:linear-gradient(135deg,var(--p),var(--bl));padding:env(safe-area-inset-top,12px) 16px 12px;padding-top:max(env(safe-area-inset-top),12px);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.hdr h1{font-weight:600;font-size:1.15rem;color:#fff;letter-spacing:0.04em}
+.hdr p{font-size:0.58rem;color:rgba(255,255,255,0.8);letter-spacing:0.12em;text-transform:uppercase}
+.hdr-stats{display:flex;gap:8px}
+.hstat{text-align:center;background:rgba(255,255,255,0.18);border-radius:8px;padding:3px 10px}
+.hstat .n{font-size:1rem;font-weight:600;color:#fff;line-height:1.2}
+.hstat .l{font-size:0.52rem;color:rgba(255,255,255,0.8);text-transform:uppercase;letter-spacing:0.06em}
+.tabs{display:flex;background:var(--sf);border-bottom:1px solid var(--br);flex-shrink:0}
+.tab{flex:1;padding:10px 4px;text-align:center;font-size:0.62rem;font-weight:500;letter-spacing:0.05em;text-transform:uppercase;color:var(--mu);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s}
+.tab.active{color:var(--p);border-bottom-color:var(--p)}
+.sbar{padding:10px 12px;background:var(--sf);border-bottom:1px solid var(--br);display:flex;gap:8px;align-items:center;flex-shrink:0}
+.swrap{position:relative;flex:1}
+.sinput{width:100%;background:var(--sf2);border:1.5px solid var(--br);border-radius:20px;padding:8px 14px 8px 34px;font-family:'Poppins',sans-serif;font-size:0.82rem;color:var(--tx);outline:none}
+.sinput:focus{border-color:var(--p);background:#fff}
+.sico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:0.85rem}
+.fbtn{background:var(--sf2);border:1.5px solid var(--br);border-radius:20px;padding:8px 14px;font-size:0.75rem;color:var(--tx);cursor:pointer;white-space:nowrap;font-family:'Poppins',sans-serif;font-weight:500}
+.fbtn.on{background:var(--p);border-color:var(--p);color:#fff}
+.vbar{padding:5px 12px;background:var(--sf);border-bottom:1px solid var(--br);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.vcount{font-size:0.7rem;color:var(--mu)}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.clist{padding:10px 12px 90px;display:flex;flex-direction:column;gap:8px}
+
+/* CARD */
+.pcard{background:var(--sf);border-radius:12px;box-shadow:0 2px 8px rgba(196,145,107,0.08);border:1px solid var(--br);overflow:hidden;cursor:pointer;transition:transform 0.15s}
+.pcard:active{transform:scale(0.98)}
+.pcard-main{display:flex;align-items:stretch}
+.pcard-img{width:80px;min-height:80px;background:var(--pl);flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pcard-img img{width:100%;height:100%;object-fit:cover}
+.pcard-img .ni{font-size:1.8rem}
+.pcard-body{flex:1;padding:10px 12px;min-width:0}
+.pcard-name{font-weight:600;font-size:0.88rem;color:var(--tx)}
+.pcard-mat{font-size:0.68rem;color:var(--p);font-weight:500;margin-bottom:4px}
+.badges{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px}
+.bdg{display:inline-block;padding:2px 7px;border-radius:8px;font-size:0.6rem;font-weight:600;white-space:nowrap}
+.b-bs{background:var(--p);color:#fff}
+.b-hab{background:var(--dg);color:#fff}
+.b-akt{background:var(--sagel);color:var(--sage)}
+.b-cat{background:var(--bll);color:var(--pd)}
+.b-mat{background:var(--sf2);color:var(--mu);border:1px solid var(--br);font-size:0.58rem}
+.pcard-bottom{display:flex;justify-content:space-between;align-items:center}
+.pcard-price{font-size:0.9rem;font-weight:600;color:var(--p)}
+.pcard-meta{text-align:right;font-size:0.68rem;color:var(--mu)}
+.pcard-colors{padding:5px 12px 9px;display:flex;flex-wrap:wrap;gap:3px;border-top:1px solid var(--br)}
+.cc{padding:1px 6px;border-radius:5px;font-size:0.55rem;font-weight:500;background:var(--pl);color:var(--pd);border:1px solid var(--br)}
+.cc.habis{background:var(--sf2);color:var(--mu);text-decoration:line-through;opacity:0.6}
+
+/* FAB */
+.fab{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px)+20px);right:20px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--bl));color:#fff;border:none;font-size:1.5rem;cursor:pointer;box-shadow:0 4px 16px rgba(196,145,107,0.4);display:flex;align-items:center;justify-content:center;z-index:50;transition:transform 0.15s}
+.fab:active{transform:scale(0.92)}
+
+/* OVERLAY */
+.ovl{display:none;position:fixed;inset:0;background:rgba(61,44,36,0.45);z-index:100;align-items:flex-end}
+.ovl.open{display:flex}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet{background:var(--sf);border-radius:20px 20px 0 0;width:100%;max-height:85vh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,16px);animation:su 0.25s ease}
+.hdl{width:36px;height:4px;background:var(--br);border-radius:2px;margin:12px auto 0}
+.stitle{font-size:1rem;font-weight:600;padding:12px 20px 6px;color:var(--tx)}
+.fsec{padding:6px 20px}
+.fsec label{display:block;font-size:0.6rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--mu);margin-bottom:6px}
+.crow{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 12px;border-radius:14px;border:1.5px solid var(--br);font-size:0.72rem;font-weight:500;background:var(--sf2);color:var(--tx);cursor:pointer;font-family:'Poppins',sans-serif}
+.chip.sel{background:var(--p);color:#fff;border-color:var(--p)}
+.sacts{display:flex;gap:8px;padding:14px 20px 8px}
+.baply{flex:1;background:var(--p);color:#fff;border:none;border-radius:10px;padding:12px;font-family:'Poppins',sans-serif;font-size:0.88rem;font-weight:600;cursor:pointer}
+.brst{background:var(--sf2);color:var(--tx);border:1.5px solid var(--br);border-radius:10px;padding:12px 16px;font-family:'Poppins',sans-serif;font-size:0.88rem;cursor:pointer}
+
+/* DETAIL */
+.det-sheet{display:none;position:fixed;inset:0;background:rgba(61,44,36,0.45);z-index:200;align-items:flex-end}
+.det-sheet.open{display:flex}
+.det-body{background:var(--sf);border-radius:20px 20px 0 0;width:100%;max-height:95vh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,16px);animation:su 0.25s ease;position:relative}
+.det-hero{width:100%;height:185px;background:var(--pl);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.det-hero img{width:100%;height:100%;object-fit:cover}
+.det-hero .ni-big{font-size:4rem}
+.det-hero-bar{position:absolute;bottom:0;left:0;right:0;padding:8px 14px;background:linear-gradient(transparent,rgba(61,44,36,0.55));display:flex;gap:6px;justify-content:flex-end}
+.btn-ph{background:rgba(196,145,107,0.9);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:0.72rem;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:500}
+.btn-sp{background:rgba(238,77,45,0.9);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:0.72rem;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:500}
+.btn-cls{position:absolute;top:max(env(safe-area-inset-top),10px);left:12px;background:rgba(0,0,0,0.35);color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-size:1rem;cursor:pointer;z-index:10;display:flex;align-items:center;justify-content:center}
+.det-content{padding:16px 18px}
+.det-name{font-size:1.2rem;font-weight:600;color:var(--tx)}
+.det-mat-badge{display:inline-block;background:var(--pl);color:var(--pd);border-radius:8px;padding:3px 10px;font-size:0.72rem;font-weight:600;margin:4px 0 8px}
+.det-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.det-price{font-size:1.1rem;font-weight:700;color:var(--p)}
+.det-sold{font-size:0.72rem;color:var(--mu);text-align:right}
+.sec-lbl{font-size:0.6rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--mu);margin:14px 0 7px;display:block}
+.colors-box{background:var(--sf2);border-radius:10px;padding:10px 12px;border:1px solid var(--br)}
+.cw{display:flex;flex-wrap:wrap;gap:4px}
+.cv{padding:2px 8px;border-radius:6px;font-size:0.62rem;font-weight:500;background:var(--pl);color:var(--pd);border:1px solid var(--br)}
+.cv.h{background:var(--sf2);color:var(--mu);text-decoration:line-through;opacity:0.55}
+
+/* ACCORDION */
+.acc{border:1px solid var(--br);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.acc-hd{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;cursor:pointer;background:var(--sf)}
+.acc-hd:active{background:var(--sf2)}
+.acc-vn{font-weight:600;font-size:0.84rem;color:var(--tx)}
+.acc-vm{font-size:0.67rem;color:var(--mu);margin-top:1px}
+.acc-arr{font-size:0.8rem;color:var(--mu);transition:transform 0.2s;flex-shrink:0}
+.acc.open .acc-arr{transform:rotate(180deg)}
+.acc-bd{display:none;padding:0 14px 14px;background:var(--sf2)}
+.acc.open .acc-bd{display:block}
+.var-desc{font-size:0.78rem;color:var(--tx);line-height:1.55;margin:8px 0 6px}
+
+/* SIZE CHART */
+.sz-acc{border:1px solid var(--br);border-radius:8px;margin-top:8px;overflow:hidden}
+.sz-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;cursor:pointer;background:var(--sf);font-size:0.75rem;font-weight:600;color:var(--tx)}
+.sz-arr{font-size:0.72rem;color:var(--mu);transition:transform 0.2s}
+.sz-acc.open .sz-arr{transform:rotate(180deg)}
+.sz-bd{display:none;padding:8px 12px 10px;background:var(--sf)}
+.sz-acc.open .sz-bd{display:block}
+.sz-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--br);font-size:0.75rem}
+.sz-row:last-child{border:none}
+.sz-k{color:var(--mu)}
+.sz-v{font-weight:500;color:var(--tx)}
+
+/* EDIT FORM */
+.eform{padding:0 18px 16px}
+.fg{margin-bottom:11px}
+.fl{font-size:0.6rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--mu);margin-bottom:4px;display:block}
+.fi{width:100%;padding:9px 12px;border:1.5px solid var(--br);border-radius:10px;font-family:'Poppins',sans-serif;font-size:0.83rem;background:var(--sf2);color:var(--tx);outline:none}
+.fi:focus{border-color:var(--p);background:#fff}
+textarea.fi{height:65px;resize:none}
+select.fi{cursor:pointer}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dacts{display:flex;gap:8px;padding:10px 18px 0}
+.bsv{flex:1;background:var(--p);color:#fff;border:none;border-radius:10px;padding:13px;font-family:'Poppins',sans-serif;font-size:0.88rem;font-weight:600;cursor:pointer}
+.bdl{background:var(--sf2);color:var(--dg);border:1.5px solid var(--br);border-radius:10px;padding:13px 14px;font-family:'Poppins',sans-serif;font-size:0.88rem;cursor:pointer}
+
+/* STATS */
+.spg{padding:16px 12px 80px}
+.sc{background:var(--sf);border-radius:12px;padding:16px;margin-bottom:10px;box-shadow:0 2px 8px rgba(196,145,107,0.07);border:1px solid var(--br)}
+.sc h3{font-size:0.6rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--mu);margin-bottom:10px}
+.sbig{font-size:2rem;font-weight:700;color:var(--p);line-height:1}
+.ssub{font-size:0.7rem;color:var(--mu);margin-top:3px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.pi{margin-bottom:9px}
+.pl{display:flex;justify-content:space-between;font-size:0.73rem;margin-bottom:3px;font-weight:500}
+.pb{height:5px;background:var(--br);border-radius:3px;overflow:hidden}
+.pf{height:100%;background:linear-gradient(90deg,var(--p),var(--bl));border-radius:3px;transition:width 0.4s}
+
+/* EXPORT */
+.epg{padding:16px 12px 80px}
+.ec{background:var(--sf);border-radius:12px;padding:16px 18px;margin-bottom:10px;box-shadow:0 2px 8px rgba(196,145,107,0.07);border:1px solid var(--br);display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform 0.15s}
+.ec:active{transform:scale(0.98)}
+.ei h4{font-weight:600;font-size:0.85rem;margin-bottom:2px;color:var(--tx)}
+.ei p{font-size:0.73rem;color:var(--mu)}
+.empty{text-align:center;padding:60px 20px;color:var(--mu)}
+.empty .ico{font-size:2.5rem;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div><h1>Nabillasyal ✨</h1><p>Product Database May 2026</p></div>
+  <div class="hdr-stats">
+    <div class="hstat"><div class="n" id="hdr-total">—</div><div class="l">Produk</div></div>
+    <div class="hstat"><div class="n" id="hdr-bs">—</div><div class="l">Best Seller</div></div>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="showTab('products')">📦 Produk</div>
+  <div class="tab" onclick="showTab('stats')">📊 Statistik</div>
+  <div class="tab" onclick="showTab('export')">📤 Export</div>
+</div>
+<div class="sbar" id="sbar">
+  <div class="swrap"><span class="sico">🔍</span><input class="sinput" type="search" id="search" placeholder="Cari produk, warna, material..." oninput="render()"></div>
+  <button class="fbtn" id="fbtn" onclick="openFilter()">Filter</button>
+</div>
+<div class="vbar" id="vbar"><span class="vcount" id="vcount"></span></div>
+<div class="scroll">
+  <div id="tab-products"><div class="clist" id="card-list"></div></div>
+  <div id="tab-stats" style="display:none"><div class="spg" id="stats-page"></div></div>
+  <div id="tab-export" style="display:none">
+    <div class="epg">
+      <div class="ec" onclick="exportCSV()"><div style="font-size:1.8rem;width:44px;text-align:center;flex-shrink:0">📊</div><div class="ei"><h4>Export ke CSV / Excel</h4><p>Download semua data dalam format spreadsheet</p></div></div>
+      <div class="ec" onclick="exportPDF()"><div style="font-size:1.8rem;width:44px;text-align:center;flex-shrink:0">📄</div><div class="ei"><h4>Export ke PDF</h4><p>Cetak katalog produk sebagai PDF</p></div></div>
+      <div class="ec" onclick="exportJSON()"><div style="font-size:1.8rem;width:44px;text-align:center;flex-shrink:0">💾</div><div class="ei"><h4>Backup Data (JSON)</h4><p>Simpan backup seluruh database</p></div></div>
+      <div class="ec" onclick="importJSON()"><div style="font-size:1.8rem;width:44px;text-align:center;flex-shrink:0">📥</div><div class="ei"><h4>Restore Data</h4><p>Pulihkan data dari file backup JSON</p></div></div>
+      <input type="file" id="import-input" accept=".json" style="display:none" onchange="doImport(event)">
+    </div>
+  </div>
+</div>
+<button class="fab" id="fab" onclick="openAdd()">+</button>
+
+<!-- FILTER -->
+<div class="ovl" id="filter-sheet" onclick="if(event.target===this)closeFilter()">
+  <div class="sheet">
+    <div class="hdl"></div><div class="stitle">Filter Produk</div>
+    <div class="fsec"><label>Kategori</label><div class="crow" id="chip-cat">
+      <div class="chip sel" data-val="" onclick="toggleChip(this,'cat')">Semua</div>
+      <div class="chip" data-val="Hijab Instan" onclick="toggleChip(this,'cat')">Hijab Instan</div>
+      <div class="chip" data-val="Pashmina Instan" onclick="toggleChip(this,'cat')">Pashmina Instan</div>
+      <div class="chip" data-val="Pashmina Semi-Instan" onclick="toggleChip(this,'cat')">Semi-Instan</div>
+      <div class="chip" data-val="Pashmina Non-Instan" onclick="toggleChip(this,'cat')">Non-Instan</div>
+      <div class="chip" data-val="Segi Empat" onclick="toggleChip(this,'cat')">Segi Empat</div>
+      <div class="chip" data-val="Sport Hijab" onclick="toggleChip(this,'cat')">Sport</div>
+      <div class="chip" data-val="Inner" onclick="toggleChip(this,'cat')">Inner</div>
+      <div class="chip" data-val="Aksesori" onclick="toggleChip(this,'cat')">Aksesori</div>
+      <div class="chip" data-val="Apparel" onclick="toggleChip(this,'cat')">Apparel</div>
+      <div class="chip" data-val="Ibadah" onclick="toggleChip(this,'cat')">Ibadah</div>
+    </div></div>
+    <div class="fsec"><label>Status</label><div class="crow" id="chip-status">
+      <div class="chip sel" data-val="" onclick="toggleChip(this,'status')">Semua</div>
+      <div class="chip" data-val="Best Seller" onclick="toggleChip(this,'status')">Best Seller</div>
+      <div class="chip" data-val="Aktif" onclick="toggleChip(this,'status')">Aktif</div>
+      <div class="chip" data-val="Habis" onclick="toggleChip(this,'status')">Habis</div>
+    </div></div>
+    <div class="fsec"><label>Material</label><div class="crow" id="chip-mat">
+      <div class="chip sel" data-val="" onclick="toggleChip(this,'mat')">Semua</div>
+      <div class="chip" data-val="Jersey" onclick="toggleChip(this,'mat')">Jersey</div>
+      <div class="chip" data-val="TENCEL" onclick="toggleChip(this,'mat')">TENCEL</div>
+      <div class="chip" data-val="Ceruti" onclick="toggleChip(this,'mat')">Ceruti</div>
+      <div class="chip" data-val="NSoft" onclick="toggleChip(this,'mat')">NSoft</div>
+      <div class="chip" data-val="Dryfit" onclick="toggleChip(this,'mat')">Dryfit</div>
+      <div class="chip" data-val="Cotton" onclick="toggleChip(this,'mat')">Cotton</div>
+      <div class="chip" data-val="Silk" onclick="toggleChip(this,'mat')">Silk</div>
+      <div class="chip" data-val="Parasut" onclick="toggleChip(this,'mat')">Parasut</div>
+    </div></div>
+    <div class="sacts"><button class="brst" onclick="resetFilter()">Reset</button><button class="baply" onclick="applyFilter()">Terapkan ✓</button></div>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div class="det-sheet" id="det-sheet" onclick="if(event.target===this)closeDetail()">
+  <div class="det-body" id="det-body">
+    <button class="btn-cls" onclick="closeDetail()">✕</button>
+    <div class="det-hero" id="det-hero">
+      <div class="ni-big" id="hero-ph">🧕</div>
+      <img id="hero-img" src="" style="display:none" alt="">
+      <div class="det-hero-bar">
+        <button class="btn-sp" id="btn-sp" style="display:none" onclick="goShopee()">🛍 Shopee</button>
+        <button class="btn-ph" onclick="document.getElementById('photo-input').click()">📷 Foto</button>
+      </div>
+    </div>
+    <input type="file" id="photo-input" accept="image/*" onchange="handlePhoto(event)" style="display:none">
+
+    <!-- VIEW -->
+    <div id="det-view">
+      <div class="det-content">
+        <div class="det-name" id="dv-name"></div>
+        <div class="det-mat-badge" id="dv-mat"></div>
+        <div class="det-meta"><div class="det-price" id="dv-price"></div><div class="det-sold" id="dv-sold"></div></div>
+        <div class="badges" id="dv-badges"></div>
+        <div id="dv-desc" style="font-size:0.78rem;color:var(--tx);line-height:1.55;margin-bottom:10px"></div>
+        <span class="sec-lbl">🎨 Warna Tersedia</span>
+        <div class="colors-box"><div class="cw" id="dv-colors"></div></div>
+        <span class="sec-lbl" id="var-lbl">📐 Varian & Size Chart</span>
+        <div id="dv-variants"></div>
+        <div id="dv-notes-wrap" style="margin-top:12px">
+          <span class="sec-lbl">📝 Notes</span>
+          <div id="dv-notes" style="font-size:0.78rem;color:var(--mu);background:var(--sf2);border-radius:8px;padding:8px 12px;border:1px solid var(--br)"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;padding:10px 18px 4px">
+        <button class="bdl" id="btn-del" onclick="deleteProduct()">🗑</button>
+        <button class="bsv" onclick="switchEdit()">✏️ Edit Produk</button>
+      </div>
+    </div>
+
+    <!-- EDIT -->
+    <div id="det-edit" style="display:none">
+      <div class="eform" style="padding-top:14px">
+        <div class="fg"><span class="fl">Nama Series</span><input class="fi" id="e-name" type="text"></div>
+        <div class="fr">
+          <div class="fg"><span class="fl">Kategori</span>
+            <select class="fi" id="e-cat">
+              <option>Hijab Instan</option><option>Pashmina Instan</option><option>Pashmina Semi-Instan</option>
+              <option>Pashmina Non-Instan</option><option>Segi Empat</option><option>Sport Hijab</option>
+              <option>Inner</option><option>Aksesori</option><option>Apparel</option><option>Ibadah</option>
+            </select>
+          </div>
+          <div class="fg"><span class="fl">Status</span>
+            <select class="fi" id="e-status"><option>Best Seller</option><option>Aktif</option><option>Habis</option></select>
+          </div>
+        </div>
+        <div class="fg"><span class="fl">Material</span><input class="fi" id="e-material" type="text"></div>
+        <div class="fr">
+          <div class="fg"><span class="fl">Harga (Rp)</span><input class="fi" id="e-price" type="number"></div>
+          <div class="fg"><span class="fl">Terjual</span><input class="fi" id="e-sold" type="text"></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><span class="fl">Rating</span><input class="fi" id="e-rating" type="text"></div>
+          <div class="fg"><span class="fl">Link Shopee</span><input class="fi" id="e-shopee" type="text"></div>
+        </div>
+        <div class="fg"><span class="fl">Warna (pisah koma — tulis "HABIS:" sebelum warna habis)</span><textarea class="fi" id="e-colors" style="height:80px"></textarea></div>
+        <div class="fg"><span class="fl">Deskripsi</span><textarea class="fi" id="e-desc"></textarea></div>
+        <div class="fg"><span class="fl">Notes Internal</span><input class="fi" id="e-notes" type="text"></div>
+        <span class="fl" style="margin-top:14px">📐 Varian & Size Chart</span>
+        <div id="variants-edit" style="margin-top:6px"></div>
+        <button onclick="addVariant()" style="width:100%;padding:10px;border:1.5px dashed var(--br);border-radius:10px;background:none;color:var(--p);font-family:'Poppins',sans-serif;font-size:0.82rem;font-weight:500;cursor:pointer;margin-top:6px">+ Tambah Varian</button>
+      </div>
+      <div class="dacts" style="margin-bottom:4px">
+        <button class="bdl" onclick="switchView()">← Batal</button>
+        <button class="bsv" onclick="saveProduct()">Simpan ✓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let products = JSON.parse(localStorage.getItem('ns_db_v4') || 'null') || [
+// ─── HIJAB INSTAN ───
+{id:1,name:"Linea Series",cat:"Hijab Instan",status:"Best Seller",material:"Jersey Premium",price:125131,sold:"10RB+",rating:"4.9",colors:"Black, Hazel, Cream, Iron, Latte, Etoupe, Light Grey, Mocca, Denim, Steel Grey, Sea Weed, Grape, Terracotta, Tan, Milo, Vanilla, Burgundy, Broken White, Dove, Blush Nude, Peach, Blush Pink, Navy, Light Denim, Violet, Sand, Walnut Brown | HABIS: Forest, Misty, Nude, Neutral",desc:"Hijab instan crop trend 2025. Wave detail di sisi depan wajah. Effortless & stylish untuk perempuan aktif.",notes:"Hero product 2025. Key campaign #PercayaDiriBarengNabillasyal",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Hijab-Crop-Hijab-Instant-Kekinian-Jersey-Linea-Series-i.224512682.27080349957",variants:[{name:"Wave Bandana",desc:"Inner bandana dengan detail bergelombang di sisi depan. Kesan anggun dan chic.",sizes:[["Lingkar wajah","29cm"],["Panjang bandana","20cm"],["Lebar bandana","9.5cm"],["Panjang hijab dari wajah","45cm"],["Panjang hijab dari dahi ke belakang","64cm"]]},{name:"Sleek",desc:"Look clean, simpel dan elegan tanpa inner. Cocok gaya minimalis modern.",sizes:[["Lingkar wajah","24cm"],["Panjang hijab dari dahi ke belakang","56cm"],["Panjang hijab depan","53cm"]]},{name:"Wave Inner",desc:"Inner ninja menutupi sampai leher dengan sentuhan wave di depan.",sizes:[["Lebar wajah inner dalam","24cm"],["Lebar wajah luar","29cm"],["Panjang inner","21cm"],["Panjang hijab dari wajah","48cm"],["Panjang hijab dari dahi ke belakang","61cm"]]}]},
+
+{id:2,name:"Linea Series",cat:"Hijab Instan",status:"Best Seller",material:"TENCEL Modal",price:144531,sold:"6RB+",rating:"4.9",colors:"Mocca, Navy, Black, Dark Grey, Etoupe, Hazel, Denim, Light Grey, Maroon, Forest, Peach, Milo, Mahogany, Rosewood | HABIS: Oyster, White",desc:"Versi TENCEL Linea. Lebih ringan, breathable, ramah lingkungan. Serasa tidak memakai hijab.",notes:"Premium variant Linea",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Hijab-Crop-Hijab-Instant-Kekinian-Tencel-Linea-Series-i.224512682.52351862200",variants:[{name:"Wave Bandana",desc:"Versi TENCEL. Detail bandana bergelombang.",sizes:[["Lingkar wajah","29cm"],["Panjang bandana","18.5cm"],["Lebar bandana","9.5cm"],["Panjang hijab dari wajah","45cm"],["Panjang hijab dari dahi ke belakang","63cm"]]},{name:"Sleek",desc:"Versi TENCEL tanpa inner. Super ringan.",sizes:[["Lingkar wajah","24cm"],["Panjang hijab dari dahi ke belakang","53cm"],["Panjang hijab depan","49cm"]]},{name:"Wave Inner",desc:"Versi TENCEL dengan inner ninja. Lembut & adem.",sizes:[["Lebar wajah inner dalam","24cm"],["Lebar wajah luar","29cm"],["Panjang inner","21cm"],["Panjang hijab dari wajah","48cm"],["Panjang hijab dari dahi ke belakang","61cm"]]}]},
+
+{id:3,name:"Aliya Series",cat:"Hijab Instan",status:"Best Seller",material:"Jersey Premium",price:159000,sold:"10RB+",rating:"4.9",colors:"Milo, Sea Weed, Tan, Terracotta, Vanila, Violet, Walnut Brown, Etoupe, Dove, Dusty, Frapuccino, White, Steel Grey, Sand, Bronze, Green | HABIS: Navy, Powder, Forest, Maroon, Peony",desc:"Best seller segitiga instan. Anggun, fresh, smart. Tanpa inner/ciput.",notes:"Anchor best seller NS",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Aliya-Series-Segiempat-Hijab-Instant-Jersey-i.224512682.8550425694",variants:[{name:"Aliya Jersey",desc:"Elastis, tidak menerawang, tidak licin, mudah diatur. Best seller!",sizes:[["Lingkar wajah","25cm"],["Panjang hijab belakang","80cm"],["Panjang hijab depan","86cm"],["Jahitan dagu","5cm"],["Posisi plat hijab","5cm (belakang)"]]}]},
+
+{id:4,name:"Aliya Series",cat:"Hijab Instan",status:"Best Seller",material:"TENCEL Modal",price:199000,sold:"4RB+",rating:"5.0",colors:"Light Grey, Peach, Forest, Matcha, Denim, Hazel, Maroon, Oyster, White, Dark Grey | HABIS: Black, Etoupe, Cream, Milo, Navy, Rosewood",desc:"Versi TENCEL Aliya. Rating 5.0! Ramah lingkungan, lebih lembut, anti-bacterial.",notes:"Premium segment",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Aliya-Series-Segiempat-Hijab-Instant-Tencel-i.224512682.25909958941",variants:[{name:"Aliya TENCEL",desc:"Ramah lingkungan, anti-bacterial, lebih lembut dari Jersey.",sizes:[["Lingkar wajah","24cm"],["Panjang hijab belakang","80cm"],["Panjang hijab depan","86cm"],["Jahitan dagu","5cm"],["Posisi plat hijab","5cm (belakang)"]]}]},
+
+{id:5,name:"Nura Series",cat:"Hijab Instan",status:"Best Seller",material:"TENCEL Modal",price:199000,sold:"10RB+",rating:"4.9",colors:"Peach, Light Grey, Hazel, Oyster, Etoupe, Maroon, Matcha, Plum Truffle, Forest, Cream, Dark Grey | HABIS: Black, Milo, Mocca, Denim, Mahogany, Ivory, Navy, Rosewood",desc:"Hijab semi-instan modern. Cutting belakang segitiga + inner menyatu. Rapi effortless.",notes:"Strong seller",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Nura-Series-Segiempat-2-in-1-Hijab-Semi-Instant-Tencel-i.224512682.15118154114",variants:[{name:"Nura TENCEL",desc:"Breathable, sweat absorbent, cool sensation. Inner menyatu, cutting belakang segitiga.",sizes:[["Panjang hijab belakang","83cm"],["Panjang hijab depan","90cm"],["Panjang inner","22cm"],["Panjang tali inner","35cm"],["Lebar inner","21cm"]]}]},
+
+{id:6,name:"Flow Series",cat:"Hijab Instan",status:"Aktif",material:"Ceruti Premium + Cotton Bamboo",price:149000,sold:"2RB+",rating:"4.9",colors:"Black, Oat, Chesnut, Baby Blush, Misty, Mocca, Moss, Bubble Gum, Shell, Dove",desc:"Feminin dan elegan. Ceruti flowy dengan inner cotton bamboo menyatu. Breathable & menyerap keringat.",notes:"Angle: feminin, elegan, acara",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Flow-Series-Hijab-Inner-2-in-1-Hijab-Semi-Instant-Ceruti-i.224512682.43768322817",variants:[{name:"Flow Ceruti",desc:"Inner cotton bamboo (95% Bamboo, 5% Spandex) menyatu. Hijab meleyot yang feminin.",sizes:[["Panjang belakang","91cm"],["Panjang depan","89cm"],["Panjang poni hijab","13cm"],["Lingkar wajah inner","22cm"],["Lebar inner","26cm"],["Panjang karet inner","7cm"]]}]},
+
+{id:7,name:"Flow Sport",cat:"Sport Hijab",status:"Aktif",material:"Dryfit Premium",price:149000,sold:"",rating:"",colors:"Lihat Shopee",desc:"Versi sport dari Flow Series. Inner built-in, pola wave di wajah. Cool effect, UV protection, sweat absorbent.",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Flow-Series-Nsport-Hijab-Olahraga-Anti-UV-Dryfit-i.224512682.4151343023",variants:[{name:"Flow NSport Dryfit",desc:"Cool effect, UV Protection, sweat absorbent. Tidak disarankan disetrika.",sizes:[["Panjang hijab belakang","81cm"],["Panjang hijab depan","91cm"],["Panjang poni hijab","13cm"],["Panjang bandana","21cm"],["Label inner (kanan depan)","25cm"],["Jahitan tepi","8mm"]]}]},
+
+// ─── SEGI EMPAT ───
+{id:8,name:"Sabiya Series",cat:"Segi Empat",status:"Best Seller",material:"Ceruti Premium",price:159000,sold:"10RB+",rating:"4.9",colors:"Tan, Peony, Denim, Maroon, Sage, Light Grey, Brown, Mocca, Broken White, Navy, Mauve, Peach, Sand, Caramel, Dusty, Light Blue, Milo, Steel Grey, Burgundy, Powder, Cloudy, Apricot, Rosewood, Dark Brown, Bubble Gum, Light Brown, Sky, Blue Grey, Dark/Black, Deep Blue, Grey, Iron, Latte, Irish, Plum, Baby Blue, Chestnut, Dark Choco, Mint, Camel, Soflatte, Moss, Misty, Shell, Bronze, Peach Powder, Greentea | HABIS: Nude, Blush Nude, Taupe, Vanilla",desc:"Segi empat instan double layer. Tampilan bervolume seperti konvensional namun jauh lebih praktis. 51 warna!",notes:"KEY PRODUCT campaign segi empat 2026 — menjawab insecurity 'muka bulat'",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Sabiya-Series-Segiempat-Instant-Hijab-Instant-Ceruti-i.224512682.20136761381",variants:[{name:"Sabiya Ceruti",desc:"Double layer, jahitan di bawah dagu. Langsung rapi & tegak tanpa inner/jarum.",sizes:[["Lingkar wajah","25cm"],["Panjang hijab belakang","90cm"],["Panjang depan","87cm"],["Jarak lapisan luar-dalam","10mm"],["Jahitan dagu","5cm"],["Jahitan tepi","2cm"]]}]},
+
+{id:9,name:"Hanna Series",cat:"Segi Empat",status:"Best Seller",material:"Ceruti Premium",price:179000,sold:"10RB+",rating:"4.9",colors:"Brown, Caramel, Purple, Koala, Olive, Ginger, Mauve, Green, Moss, Rosewood, Bubble Gum, Greentea, Sage, Burgundy, Plum, Stone, Dusty, Mulberry, Green Lime, Gold, Bronze, Clay, Shell, Pear, Ash, Steel Grey, Black, Leaf | HABIS: Peach Powder, Blackberry, Dust, Dove, Cloudy, Navy",desc:"Segi empat semi-instan dengan inner menyatu. Flowy, bisa di-styling sesuai selera.",notes:"Solusi segi empat stylish & versatile",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Hanna-Series-Segiempat-2-in-1-Hijab-Semi-Instant-Ceruti-i.224512682.21992479049",variants:[{name:"Hanna Ceruti",desc:"Inner cotton stretch menyatu. Bisa di-styling sesuai selera.",sizes:[["Panjang hijab belakang","94cm"],["Panjang hijab depan","90cm"],["Panjang inner","21cm"],["Lebar inner","24cm"],["Panjang tali inner","30cm"]]}]},
+
+// ─── SPORT HIJAB ───
+{id:10,name:"Aura Series",cat:"Sport Hijab",status:"Best Seller",material:"NSoft Premium",price:139000,sold:"7RB+",rating:"5.0",colors:"Black Mesh, Ivory Mesh, Navy Mesh, Baby Blush Mesh, Etoupe Mesh, Dark Grey Mesh",desc:"Sport hijab bergo NSoft. Antibakteri, eco-friendly, lembut & elastis. Best seller!",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Hijab-Instant-Hijab-Bergo-Nsoft-Aura-series-i.224512682.46851884489",variants:[{name:"Aura NSoft Long",desc:"Panjang untuk coverage lebih. Antibakteri, eco-friendly.",sizes:[["Lingkar wajah","26cm"],["Panjang depan","47cm"],["Panjang belakang","67cm"],["Panjang pad hijab","15cm"],["Lebar pad hijab","7cm"]]},{name:"Aura NSoft Short",desc:"Versi pendek untuk gaya lebih sporty.",sizes:[["Lingkar wajah","26cm"],["Panjang depan","38cm"],["Panjang belakang","47cm"],["Panjang pad hijab","19cm"],["Lebar pad hijab","7.5cm"]]}]},
+
+{id:11,name:"Aura Series",cat:"Sport Hijab",status:"Best Seller",material:"Cotton Stretch",price:119000,sold:"7RB+",rating:"4.9",colors:"Grey, Broken White, Latte | HABIS: Milo, Black",desc:"Sport hijab bergo cotton. Lembut, elastis, menyerap keringat. Entry price sport hijab NS.",notes:"Best seller cotton sport hijab",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Hijab-Instant-Hijab-Bergo-Cotton-Aura-series-i.224512682.23489751355",variants:[{name:"Aura Cotton Long",desc:"Cotton stretch menyerap keringat.",sizes:[["Lingkar wajah","26cm"],["Panjang depan","47cm"],["Panjang belakang","67cm"],["Panjang pad hijab","15cm"],["Lebar pad hijab","7cm"]]},{name:"Aura Cotton Short",desc:"Versi pendek cotton.",sizes:[["Lingkar wajah","26cm"],["Panjang depan","38cm"],["Panjang belakang","47cm"],["Panjang pad hijab","19cm"],["Lebar pad hijab","7.5cm"]]}]},
+
+{id:12,name:"Aura Series",cat:"Sport Hijab",status:"Aktif",material:"TENCEL Modal",price:149000,sold:"1RB+",rating:"4.9",colors:"Black, Dark Grey, Etoupe, Mocca, Light Grey | HABIS: Iron Grey, BlackSpecial",desc:"Sport hijab bergo TENCEL. Antibakteri, ringan, ramah lingkungan.",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Hijab-Instant-Hijab-Bergo-Tencel-Aura-series-i.224512682.49151894483",variants:[{name:"Aura TENCEL Long",desc:"TENCEL antibakteri, eco-friendly.",sizes:[["Lingkar wajah","26cm"],["Panjang depan","47cm"],["Panjang belakang","67cm"]]},{name:"Aura TENCEL Short",desc:"Versi pendek TENCEL.",sizes:[["Lingkar wajah","26cm"],["Panjang depan","38cm"],["Panjang belakang","47cm"]]}]},
+
+{id:13,name:"Aura NSport",cat:"Sport Hijab",status:"Aktif",material:"Dryfit Premium",price:149000,sold:"1RB+",rating:"4.9",colors:"Black Mesh, Ivory Mesh, Navy Mesh, Baby Blush Mesh, Etoupe Mesh, Dark Grey Mesh",desc:"Sport hijab bergo Dryfit. Cool effect, sweat absorbent, UV Protection.",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Hijab-Sport-Hijab-Instant-Olahraga-Anti-UV-Nsport-Aura-Series-i.224512682.40672983257",variants:[{name:"Aura Dryfit Long",desc:"Dryfit cool effect, UV protection.",sizes:[["Lingkar wajah","23cm"],["Panjang belakang","70cm"],["Panjang depan","47cm"],["Panjang pad","19cm"],["Lebar pad","7.5cm"]]},{name:"Aura Dryfit Short",desc:"Versi pendek Dryfit.",sizes:[["Lingkar wajah","24cm"],["Panjang belakang","47cm"],["Panjang depan","38cm"],["Panjang pad","19cm"],["Lebar pad","7.5cm"]]}]},
+
+{id:14,name:"Aliya Sport",cat:"Sport Hijab",status:"Aktif",material:"Dryfit Premium",price:179000,sold:"285",rating:"5.0",colors:"Lihat Shopee",desc:"Versi sporty dari Aliya Series. Cool effect, UV protection, sweat absorbent. Rating 5.0!",notes:"Potential konten sport",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Hijab-Sport-Hijab-Instant-Olahraga-Anti-UV-Nsport-Aliya-Series-i.224512682.26141432180",variants:[{name:"Aliya Sport Dryfit",desc:"Cool effect, sweat absorbent, UV Protection. Tidak disarankan disetrika.",sizes:[["Lingkar wajah","23cm"],["Panjang hijab belakang","79cm"],["Panjang hijab depan","90cm"],["Label inner (kanan depan)","25cm"],["Jahitan dagu","5cm"],["Jahitan tepi","8mm"]]}]},
+
+// ─── PASHMINA INSTAN ───
+{id:15,name:"Aisha Series",cat:"Pashmina Instan",status:"Best Seller",material:"Jersey Premium",price:159000,sold:"10RB+",rating:"4.9",colors:"Black, Vanilla, Latte, Sage, Maroon, Navy, Dusty, Peach, Violet, Tan, Terracota, Pear, Dust, Brown, Green, Nude, Burgundy, Cream, Oat, Dark Grey, Dove, Steel Grey, White, Peach Powder, Forest, Rose, Light Denim, Hazel, Beige | HABIS: Etoupe, Misty",desc:"Best seller pashmina instant jersey. Tanpa inner/pin, mudah dibentuk sesuai style.",notes:"Foundation product NS — harus selalu ada stok",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Aisha-Series-Pashmina-Hijab-Instant-Jersey-i.224512682.4960508267",variants:[{name:"Aisha Jersey",desc:"Elastis, tidak menerawang, tidak licin. Tanpa inner/pin.",sizes:[["Lingkar wajah","25cm"],["Panjang hijab belakang","69cm"],["Panjang hijab depan","89cm"],["Jahitan dagu","5cm"],["Posisi plat hijab","25cm (kanan depan)"]]}]},
+
+{id:16,name:"Aisha Series",cat:"Pashmina Instan",status:"Best Seller",material:"TENCEL Modal",price:199000,sold:"2RB+",rating:"5.0",colors:"Black, Light Grey, Cream, Denim, Forest, Hazel, Maroon, Mocca, Oyster, Peach, Milo, White, Rosewood | HABIS: Etoupe, Mahogany, Navy, Ivory",desc:"Versi TENCEL Aisha. Anti-bacterial, lebih lembut. Rating 5.0!",notes:"Premium tier Aisha",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Aisha-Series-Pashmina-Hijab-Instant-Tencel-i.224512682.22161179515",variants:[{name:"Aisha TENCEL",desc:"Anti-bacterial, ramah lingkungan. Tanpa inner/pin.",sizes:[["Lingkar wajah","24cm"],["Panjang hijab belakang","69cm"],["Panjang hijab depan","89cm"],["Jahitan dagu","5cm"],["Posisi plat hijab","25cm (kanan depan)"]]}]},
+
+{id:17,name:"Lyra Series",cat:"Pashmina Instan",status:"Best Seller",material:"Ceruti Premium",price:159000,sold:"10RB+",rating:"4.9",colors:"Misty, Olive, Cloudy, Peach, Green, Sage, White, Violet, Pink, Plum, Peony, Burgundy, Stone, Mauve, Moss, Bubble Gum, Greentea, Brown, Brick, Light Brown, Etoupe, Sky, Latte, Dark Brown, Denim, Mocca, Navy, Misty Rose, Koala, Steel Grey, Smoke, Chesnut, Fossil, Gold, Purple Ash, Blackcurrant, Army, Softlatte, Bronze, Green Lime, Gading, Black, Purple Pink | HABIS: Dusty, Shell, Blush, Pale Blue, Truffle, Light Caramel, Maroon, Grey",desc:"Pashmina instant ceruti dengan jahitan dagu. Smart casual, cocok formal & semi-formal. 51 warna!",notes:"Angle: kerja, formal, professional muslimah",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Lyra-Series-Pashmina-Instant-Hijab-Instant-Ceruti-i.224512682.5529015734",variants:[{name:"Lyra Ceruti",desc:"Ringan, flowy, halus. Jahitan dagu tanpa pin.",sizes:[["Lingkar wajah","25cm"],["Panjang hijab belakang","71cm"],["Panjang hijab depan","85cm"],["Panjang karet","4cm"],["Jahitan tepi","3mm"]]}]},
+
+// ─── PASHMINA SEMI-INSTAN ───
+{id:18,name:"Lilla Series",cat:"Pashmina Semi-Instan",status:"Best Seller",material:"TENCEL Modal",price:193031,sold:"1RB+",rating:"4.9",colors:"Black, Denim, Dark Grey, Etoupe, Forest, Hazel, Light Grey, Maroon, Matcha, Mahogany, Mocca, Navy, Oyster, Peach, Powder, White | HABIS: Broken White, Cream, Iron Grey, Ivory, Milo, Walnut Brown",desc:"Pashmina semi-instan wave depan, inner bandana menyatu, potongan oval belakang. TENCEL ringan & breathable.",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Lilla-Series-Pashmina-2-in-1-Hijab-Semi-Instant-Tencel-i.224512682.25997262426",variants:[{name:"Lilla TENCEL",desc:"Super lembut, breathable, ramah lingkungan. Wave depan, bandana inner, oval belakang.",sizes:[["Panjang hijab belakang","90cm"],["Panjang hijab depan","97cm"],["Panjang inner","21cm"],["Lebar bandana","10cm"]]}]},
+
+{id:19,name:"Lilla Series",cat:"Pashmina Semi-Instan",status:"Best Seller",material:"Cotton Stretch",price:144531,sold:"10RB+",rating:"4.9",colors:"Grey, Mocca, Broken White, Brown, Latte, Caramel, Cloudy, Misty, Coksu, Light Grey | HABIS: Black, Dusty, Khaki, Navy, Plum, Mauve",desc:"Versi cotton Lilla. Lembut, elastis, tidak menerawang. Best seller!",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Lilla-Series-Pashmina-2-in-1-Hijab-Semi-Instant-Cotton-i.224512682.22449936879",variants:[{name:"Lilla Cotton",desc:"Lembut, elastis, tidak menerawang. Harga lebih terjangkau.",sizes:[["Panjang hijab belakang","90cm"],["Panjang hijab depan","97cm"],["Panjang inner","22cm"],["Lebar bandana","10cm"]]}]},
+
+{id:20,name:"Lola Series",cat:"Pashmina Semi-Instan",status:"Best Seller",material:"Ceruti Premium + Cotton Stretch",price:169000,sold:"8RB+",rating:"4.9",colors:"Light Grey, White, Black, Khaki, Blush, Stone, Dusty, Sand, Latte, Dust, Tan, Brown | HABIS: Mocca",desc:"Pashmina semi-instan dengan earhole & tali adjustable. Nyaman pakai masker & earphone seharian!",notes:"Differentiator unik: earhole",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Lola-Series-Pashmina-2-in-1-Hijab-Semi-Instant-Ceruti-i.224512682.10813506613",variants:[{name:"Lola Ceruti",desc:"Inner dengan earhole & tali adjustable. Nyaman pakai masker atau earphone!",sizes:[["Panjang belakang","80cm"],["Panjang depan","84cm"],["Lebar inner","28cm"],["Lingkar lubang telinga","10cm"],["Lebar tali inner","33cm"]]}]},
+
+{id:21,name:"Hawa Series",cat:"Pashmina Semi-Instan",status:"Best Seller",material:"Ceruti Premium + Cotton Stretch",price:179000,sold:"10RB+",rating:"4.9",colors:"Black, Brown, Tan, Olive, Pink, Light Blue, Maroon, Caramel, Velvet Rose, Burgundy, Plum, Dusty, Rose, Greentea, Bubble Gum, Cloudy, Blush, Purple, Choco, Mauve, Mint, Sakura, Smokey Plum, Fossil, Blue Grey, Army, Soft Misty, Dust, Etoupe, Light Brown, Rose Taupe | HABIS: Navy, Denim, Light Grey, Moss, Grey, Iron, Misty Rose, Sky, Light Caramel",desc:"Pashmina semi-instan ceruti elegan. Tali adjustable untuk fit sempurna di kepala.",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Hawa-Series-Pashmina-2-in-1-Hijab-Semi-Instant-Ceruti-i.224512682.19766830625",variants:[{name:"Hawa Ceruti",desc:"Tali adjustable, pas sempurna di setiap ukuran kepala.",sizes:[["Panjang hijab depan","91cm"],["Panjang hijab belakang","70cm"],["Panjang inner","21cm"],["Lebar inner","24cm"],["Panjang tali inner","30cm"]]}]},
+
+{id:22,name:"Haura Series",cat:"Pashmina Semi-Instan",status:"Best Seller",material:"Ceruti Premium + Cotton Stretch",price:179000,sold:"7RB+",rating:"4.9",colors:"Denim, Black, Pink, Dusty, Brown, Misty, Pale Blue, Blush, Moss, Sage, Mauve, Mahogany, Bubble Gum, Peach, Rose, Purple Pink, Smoke Green, Deep Blue, Pear, Misty Rose, Greentea, MintGreen, Light Blue | HABIS: Mint, Dark Brown, Light Denim, Salmon, Taupe, Etoupe, Thai Tea, Light Brown, Latte, Navy",desc:"Pashmina semi-instan cutting oval belakang yang anggun. Inner cotton stretch menyatu.",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Haura-Series-Pashmina-2-in-1-Hijab-Semi-Instant-Ceruti-i.224512682.22385569108",variants:[{name:"Haura Ceruti",desc:"Cutting oval belakang, inner menyatu. Anti ribet, bebas distyling.",sizes:[["Panjang hijab belakang","89cm"],["Panjang hijab depan","88cm"],["Panjang inner","21cm"],["Lebar inner","24cm"],["Panjang karet inner","18cm"],["Panjang tali inner","30cm"]]}]},
+
+{id:23,name:"Jamila Series",cat:"Pashmina Semi-Instan",status:"Best Seller",material:"Ceruti Premium",price:119000,sold:"7RB+",rating:"4.9",colors:"White, Stone, Brown, Dusty, Light Grey, Blush, Latte, Violet, Green Tea, Olive, Sand, Dust, Tan, Dove | HABIS: Black, Khaki, Cream, Caramel, Navy, Baby Blue, Magenta, Ivory, Mauve, Walnut Brown, Camel, Light Brown, Nude",desc:"Pashmina semi-instan bandana inner menyatu & tali adjustable. Entry price semi-instan.",notes:"⚠️ Banyak warna habis — perlu restock!",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Jamila-Series-Pashmina-Semi-Instant-Hijab-Semi-Instant-Ceruti-i.224512682.14064899794",variants:[{name:"Jamila Ceruti",desc:"Bandana inner menyatu. Tali adjustable.",sizes:[["Panjang belakang","60cm"],["Panjang depan","94cm"],["Lebar tali hijab","7cm"],["Lebar bandana","6.5cm"]]}]},
+
+{id:24,name:"Sabina Series",cat:"Pashmina Semi-Instan",status:"Aktif",material:"Cotton Stretch",price:139000,sold:"8RB+",rating:"4.9",colors:"Black, Baby Blue, Mocca, Khaki, Dusty, Mauve, Broken White, Rose, Brown | HABIS: Pink, Light Grey, Latte",desc:"Hijab semi-instan cutting oval belakang & curve depan. Siluet anggun dan clean.",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Sabina-Series-Pashmina-2-in-1-Hijab-Semi-Instant-Cotton-i.224512682.20583300158",variants:[{name:"Sabina Cotton",desc:"Lembut, elastis, tidak menerawang. Inner menyatu, tali adjustable.",sizes:[["Panjang hijab belakang","77cm"],["Panjang hijab depan","86cm"],["Lebar inner","22cm"],["Panjang inner","20cm"],["Panjang tali inner","30cm"]]}]},
+
+{id:25,name:"Sabina Series",cat:"Pashmina Semi-Instan",status:"Aktif",material:"TENCEL Modal",price:199000,sold:"8RB+",rating:"4.9",colors:"Black, Hazel, Cream, Denim, Etoupe, Iron Grey, Light Grey, Navy, Oyster, Peach | HABIS: Broken White, Ivory, Mocca",desc:"Versi TENCEL Sabina. Lebih lembut & breathable. Cutting oval belakang & curve depan.",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Sabina-Series-Pashmina-2-in-1-Hijab-Semi-Instant-Tencel-i.224512682.26042430835",variants:[{name:"Sabina TENCEL",desc:"Lebih lembut & breathable dari Cotton. Inner menyatu.",sizes:[["Panjang hijab belakang","77cm"],["Panjang hijab depan","86cm"],["Lebar inner","22cm"],["Panjang inner","20cm"],["Panjang tali inner","30cm"]]}]},
+
+{id:26,name:"Shena Series",cat:"Pashmina Semi-Instan",status:"Aktif",material:"Silk Premium + Cotton Stretch",price:149000,sold:"1RB+",rating:"4.9",colors:"Black, Pink, Milo, Broken White | HABIS: Pale Blue, Peach",desc:"Pashmina semi-instan silk premium. Kilau elegan, tekstur super lembut. Cocok kondangan & acara formal.",notes:"Premium tier — kondangan, acara spesial",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Pashmina-Inner-2-in-1-Pashmina-Semi-Instant-Silk-Shena-Series-i.224512682.26106570140",variants:[{name:"Shena Silk",desc:"Kilau mewah silk premium. Inner cotton stretch dengan tali adjustable.",sizes:[["Panjang hijab","89cm"],["Lebar hijab","68cm"],["Panjang inner","21cm"],["Lebar inner","28cm"],["Panjang karet inner","15cm"],["Panjang tali inner","37cm"]]}]},
+
+{id:27,name:"Leya Series",cat:"Pashmina Semi-Instan",status:"Habis",material:"NSoft Premium",price:199000,sold:"727",rating:"4.9",colors:"HABIS — tidak tersedia",desc:"Pashmina semi-instan NSoft dengan earhole & tali adjustable. Elegan minimalis.",notes:"🚨 Habis — perlu restock segera",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Leya-Series-Pashmina-2-in-1-Hijab-Semi-Instant-Tencel-i.224512682.25134961074",variants:[{name:"Leya NSoft",desc:"NSoft breathable, earhole untuk masker & earphone.",sizes:[["Panjang hijab","84cm"],["Lebar hijab","78cm"],["Panjang inner","23cm"],["Lebar kepala","17cm"],["Panjang karet inner","13cm"],["Panjang tali inner","13cm"]]}]},
+
+// ─── PASHMINA NON-INSTAN ───
+{id:28,name:"Alma Series",cat:"Pashmina Non-Instan",status:"Best Seller",material:"NSoft Premium",price:139000,sold:"1RB+",rating:"4.9",colors:"Beige, Broken White, Black, Dusty, Misty, Latte, Dove, Cloudy",desc:"Pashmina non-instan NSoft. Ringan, tidak kusut, mudah distyling. Cocok harian & formal.",notes:"Untuk customer yang suka styling sendiri",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Alma-Series-Pashmina-Hijab-Non-Instant-Nsoft-i.224512682.28612967430",variants:[{name:"Alma NSoft",desc:"NSoft lembut, halus, tidak berbulu, breathable. Styling bebas.",sizes:[["Panjang hijab","182cm"],["Lebar hijab","70cm"],["Jahitan tepi","5mm"]]}]},
+
+// ─── INNER ───
+{id:29,name:"Kabia Tie",cat:"Inner",status:"Best Seller",material:"Kaos Premium",price:89000,sold:"10RB+",rating:"4.9",colors:"Dusty, Mocca, Grey, Light Grey, Navy, Brown, Latte, Mauve, Caramel, Rose, Broken White, Misty, White, Plum, Cloudy | HABIS: Black, Khaki",desc:"Inner andalan NS dengan tali adjustable. Anti pusing, anti gerah.",notes:"Best seller inner — bundle dengan hijab series",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Inner-Hijab-Ciput-Tali-Kecil-Cotton-Tencel-Kabia-Tie-i.224512682.6517731828",variants:[{name:"Kabia Tie Kaos",desc:"Elastis, lembut, adem, menyerap keringat.",sizes:[["Lingkar wajah","46cm"],["Panjang inner","23cm"],["Lebar inner","20cm"],["Panjang tali inner","25cm"]]}]},
+
+{id:30,name:"Kabia Tie",cat:"Inner",status:"Best Seller",material:"TENCEL Modal",price:89000,sold:"10RB+",rating:"4.9",colors:"Black Tencel, Peach Tencel, Light Grey Tencel, Hazel Tencel, Ivory Tencel, Etoupe Tencel, Iron Grey Tencel, Walnut Brown Tencel, Brown Tencel, Maroon Tencel, Mahogany Tencel, Denim Tencel, Milo Tencel, Forest Tencel, Dark Grey Tencel, Navy Tencel | HABIS: Cream Tencel, Broken White Tencel, Mocca Tencel",desc:"Kabia Tie versi TENCEL. Lebih ringan, ramah lingkungan, anti-bacterial.",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Inner-Hijab-Ciput-Tali-Kecil-Cotton-Tencel-Kabia-Tie-i.224512682.6517731828",variants:[{name:"Kabia Tie TENCEL",desc:"Ringan, elastis, super lembut, ramah lingkungan.",sizes:[["Lingkar wajah","46cm"],["Panjang inner","23cm"],["Lebar inner","20cm"],["Panjang tali inner","25cm"]]}]},
+
+{id:31,name:"Kabia Basic",cat:"Inner",status:"Best Seller",material:"Kaos Premium",price:89000,sold:"10RB+",rating:"4.9",colors:"Mocca, Grey, Light Grey, Latte, Navy, Rose, Caramel, Mauve, Broken White, Brown, Plum | HABIS: Black, Dusty, Khaki, White",desc:"Inner basic andalan dengan tali adjustable. Cocok untuk semua aktivitas harian.",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Kabia-Basic-Ciput-Tali-Besar-Ciput-Cotton-i.224512682.6016314804",variants:[{name:"Kabia Basic Cotton",desc:"Elastis, lembut, adem, menyerap keringat.",sizes:[["Panjang dari wajah ke bawah","55cm"],["Lebar inner","31cm"],["Lebar tali inner","5.5cm"],["Panjang karet inner","8cm"]]}]},
+
+{id:32,name:"Kabia Basic",cat:"Inner",status:"Best Seller",material:"TENCEL Modal",price:109000,sold:"714",rating:"4.9",colors:"Denim, Ivory, Light Grey, Maroon, Matcha, Navy | HABIS: Black, Cream, Etoupe, Forest, Iron Grey, Milo, Mocca, Peach",desc:"Kabia Basic versi TENCEL. Lebih lembut, ramah lingkungan. Banyak habis!",notes:"⚠️ Perlu restock!",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Kabia-Basic-Ciput-Tali-Besar-Ciput-Tencel-i.224512682.43922739213",variants:[{name:"Kabia Basic TENCEL",desc:"Ringan, elastis, super lembut, ramah lingkungan.",sizes:[["Panjang dari wajah ke bawah","55cm"],["Lebar inner","31cm"],["Lebar tali inner","5.5cm"],["Panjang karet inner","8cm"]]}]},
+
+{id:33,name:"Kabia Basic",cat:"Inner",status:"Aktif",material:"NSoft Premium",price:109000,sold:"",rating:"",colors:"Lihat Shopee",desc:"Kabia Basic versi NSoft. Lembut, halus, tidak berbulu, breathable.",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Kabia-Basic-Ciput-Tali-Besar-Ciput-Nsoft-i.224512682.42072748252",variants:[{name:"Kabia Basic NSoft",desc:"Lembut, halus, tidak berbulu, breathable. Nyaman dipakai lama.",sizes:[["Panjang dari wajah ke bawah","55cm"],["Lebar inner","31cm"],["Lebar tali inner","5.5cm"],["Panjang karet inner","8cm"]]}]},
+
+{id:34,name:"Kabia Neck",cat:"Inner",status:"Aktif",material:"Cotton Stretch",price:89000,sold:"3RB+",rating:"4.9",colors:"Black, Khaki, Grey, Mocca, Latte, Light Grey, Broken White, Misty, Wood, White, Baby Pink | HABIS: Dusty, Cream, Mauve, Beige, Milo, Cloudy",desc:"Inner ninja menutup kepala hingga leher. Tampilan lebih rapi, tertutup, dan sopan.",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Inner-Ninja-Ciput-Ninja-Cotton-Kabia-Neck-i.224512682.17398371040",variants:[{name:"Kabia Neck Cotton",desc:"Elastis, adem, lembut, menyerap keringat. Menutup kepala hingga leher sempurna.",sizes:[["Lingkar wajah","17cm"],["Panjang belakang","40cm"],["Panjang bawah dagu","23cm"],["Lebar kepala","26cm"],["Jahitan tepi inner","6mm"]]}]},
+
+{id:35,name:"Bandana Inner",cat:"Inner",status:"Aktif",material:"Cotton / Jersey / TENCEL",price:29000,sold:"3RB+",rating:"4.9",colors:"Black Jersey, Navy Jersey, Burgundy Jersey | HABIS: Broken White, Dusty, Iron, Mauve, Etoupe, Vanilla, Latte, Cream, Blush Pink, Peach Jersey, Mocca Tencel, Peach Tencel, Latte Tencel, Black Tencel, Light Grey Tencel, Brown Tencel, Walnut Brown Tencel, Dove, Misty, Dusty, Milo",desc:"Inner bandana untuk tampilan rapi tanpa menutup seluruh rambut. Ringan & tidak gerah.",notes:"🚨 Emergency restock — hanya 3 warna tersisa!",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Bandana-Inner-i.224512682.8731228735",variants:[{name:"Bandana Inner",desc:"Tidak menutup seluruh rambut. Cocok untuk daily styling.",sizes:[["Lebar bandana","8cm"],["Panjang bandana","24.5cm"],["Panjang karet","6.5cm"],["Lebar karet","2cm"]]}]},
+
+// ─── AKSESORI ───
+{id:36,name:"Pin Magnet",cat:"Aksesori",status:"Aktif",material:"Metal",price:49000,sold:"1RB+",rating:"5.0",colors:"Silver, Gold",desc:"Pin magnet berlogo NS. Kuat, aman, tidak merusak kain. Magnet berkekuatan tinggi.",notes:"Branding touchpoint",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Pin-Magnet-Hijab-Pin-Jilbab-Pin-Magnet-Nabillasyal-i.224512682.26793652322",variants:[{name:"Pin Magnet",desc:"Desain minimalis premium. Aman untuk semua jenis bahan hijab.",sizes:[["Ukuran","1cm x 6mm"],["Warna","Silver & Gold"]]}]},
+
+{id:37,name:"Bros",cat:"Aksesori",status:"Aktif",material:"—",price:0,sold:"",rating:"",colors:"Lihat Shopee",desc:"Bros Nabillasyal. Aksesori pelengkap hijab.",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Bross-Nabillasyal-Bross-Hijab-Bross-Pakaian-i.224512682.29426541271",variants:[]},
+
+{id:38,name:"Scrunchies",cat:"Aksesori",status:"Best Seller",material:"Tile Premium",price:69000,sold:"10RB+",rating:"4.9",colors:"Black, Latte, Brown, Nude, Grey, Black Jumbo, Sand Jumbo, Sage Jumbo, Sand, Dusty, Sage, Nude Jumbo, Latte Jumbo, Mahogany | HABIS: Peach, Stone, Light Grey, Dusty Jumbo, Peach Jumbo, Grey Jumbo, Cloudy, Misty Jumbo, Brown Jumbo, Mahogany Jumbo, Baby Blue",desc:"Ikat rambut cepol khusus hijab. Tile premium, ringan, anti pusing, volume cantik.",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Scrunchies-Hijab-Cepol-Hijab-Ikat-Rambut-Hijab-Tulle-i.224512682.20179357386",variants:[{name:"Standard",desc:"Ukuran standar.",sizes:[["Diameter sebelum ditarik","14cm"],["Diameter sesudah ditarik","25cm"]]},{name:"Jumbo",desc:"Ukuran jumbo, volume lebih besar.",sizes:[["Diameter sebelum ditarik","17cm"],["Diameter sesudah ditarik","30cm"]]}]},
+
+{id:39,name:"Scrunchies",cat:"Aksesori",status:"Aktif",material:"Silk Premium",price:89000,sold:"1RB+",rating:"5.0",colors:"Black, Sky Blue, Cocoa | HABIS: Tan, Peach, Dust, Dusty",desc:"Scrunchies silk premium. Tidak licin, mewah, lembut. Premium tier aksesori NS.",notes:"",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Scrunchies-Hijab-Cepol-Hijab-Ikat-Rambut-Hijab-Silk-i.224512682.28524094259",variants:[{name:"Scrunchies Silk",desc:"Silk premium, tidak licin, volume indah.",sizes:[["Diameter","16-30cm"]]}]},
+
+{id:40,name:"Scrunchies",cat:"Aksesori",status:"Habis",material:"Pollycotton Premium",price:69000,sold:"10RB+",rating:"4.9",colors:"HABIS — tidak tersedia",desc:"Scrunchies ceruti ringan dan elegan.",notes:"Habis — tidak tersedia",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Scrunchies-Hijab-Cepol-Hijab-Ikat-Rambut-Hijab-Ceruti-i.224512682.18092181018",variants:[]},
+
+// ─── APPAREL ───
+{id:41,name:"Elle Jacket",cat:"Apparel",status:"Aktif",material:"Parasut Crinkle Premium",price:239000,sold:"591",rating:"5.0",colors:"Black, Moss, Cream, Dark Grey, Dusty | HABIS: Baby Pink",desc:"Sporty jacket anti air. Ringan, crinkle. Saku kanan-kiri, zipper dada, tali serut adjustable.",notes:"Bundle dengan Aura Sport",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Elle-Series-Jacket-Olahraga-Parasut-i.224512682.41673074520",variants:[{name:"Elle Jacket S/M",desc:"Anti air, breathable, tidak mudah kusut.",sizes:[["Panjang badan","63cm"],["Lingkar dada","106cm"],["Panjang tangan","64cm"],["Lingkar pergelangan tangan","20cm"],["Lingkar ketiak","48cm"]]},{name:"Elle Jacket L/XL",desc:"Anti air, breathable, tidak mudah kusut.",sizes:[["Panjang badan","66cm"],["Lingkar dada","116cm"],["Panjang tangan","64cm"],["Lingkar pergelangan tangan","22cm"],["Lingkar ketiak","52cm"]]}]},
+
+{id:42,name:"Melayu Series",cat:"Apparel",status:"Habis",material:"Cotton Rayon + Moscrepe",price:749000,sold:"154",rating:"4.9",colors:"HABIS — tidak tersedia",desc:"One set etnik modern. Tunik batwing oversized + rok plisket. Friendly ibu menyusui (zipper dada). All size.",notes:"Habis — cocok campaign Lebaran/Ramadan",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Melayu-One-Set-One-Set-i.224512682.25832509170",variants:[{name:"Melayu One Set",desc:"Tunik batwing (zipper dada) + rok plisket flowy. All size.",sizes:[["Lingkar dada tunik","122cm"],["Panjang tangan","51cm"],["Panjang tunik","105cm"],["Panjang rok","100cm"],["Lingkar pinggang","66cm (karet)"]]}]},
+
+{id:43,name:"Piera Outer",cat:"Apparel",status:"Habis",material:"Parachute Premium",price:489000,sold:"50",rating:"5.0",colors:"HABIS — tidak tersedia",desc:"Kolaborasi NS x HijabChic. Luaran minimalis detail bisban tegas, lipit belakang feminin. Ringan & jatuh.",notes:"Kolaborasi NS x HijabChic",photo:"",shopee:"https://shopee.co.id/Nabillasyal-x-HijabChic-Outer-Parasut-Piera-Outer-i.224512682.41654096530",variants:[{name:"Piera Outer",desc:"Detail bisban tepi, lengan manset, lipit belakang, special button.",sizes:[["Lingkar dada","112cm"],["Panjang lengan","48cm"],["Lingkar lengan","50cm"]]}]},
+
+// ─── IBADAH ───
+{id:44,name:"Sajadah Travel",cat:"Ibadah",status:"Habis",material:"Polyester",price:99000,sold:"795",rating:"4.9",colors:"HABIS — tidak tersedia",desc:"Sajadah travel waterproof & compact. Gantungan kecil, ringan, mudah dilipat. Cocok kuliah, kerja, traveling.",notes:"Habis — perlu restock",photo:"",shopee:"https://shopee.co.id/Nabillasyal-Sajadah-Mini-Sajadah-Travel-i.224512682.28608331181",variants:[{name:"Sajadah Travel",desc:"Waterproof, anti-basah, mudah dibersihkan.",sizes:[["Ukuran pocket","4.5cm x 14cm"]]}]}
+];
+
+// ═══ STATE ═══
+let filterCat='',filterStatus='',filterMat='',currentId=null,currentPhotoData='',editingVariants=[];
+function save(){try{localStorage.setItem('ns_db_v4',JSON.stringify(products))}catch(e){}}
+function fmtPrice(p){return p?'Rp '+parseInt(p).toLocaleString('id-ID'):'—'}
+function soldScore(s){if(!s)return 0;if(s.includes('10RB'))return 100;if(s.includes('8RB'))return 80;if(s.includes('7RB'))return 70;if(s.includes('6RB'))return 60;if(s.includes('5RB'))return 50;if(s.includes('4RB'))return 40;if(s.includes('3RB'))return 30;if(s.includes('2RB'))return 20;if(s.includes('1RB'))return 10;const n=parseInt(s);return isNaN(n)?0:Math.min(n/100,9)}
+
+// ═══ RENDER ═══
+function render(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  let list=products.filter(p=>{
+    const txt=[p.name,p.cat,p.material,p.colors,p.notes,p.desc,(p.variants||[]).map(v=>v.name+' '+v.desc).join(' ')].join(' ').toLowerCase();
+    return(!q||txt.includes(q))&&(!filterCat||p.cat===filterCat)&&(!filterStatus||p.status===filterStatus)&&(!filterMat||p.material.toLowerCase().includes(filterMat.toLowerCase()));
+  });
+  const hasF=filterCat||filterStatus||filterMat;
+  document.getElementById('fbtn').className='fbtn'+(hasF?' on':'');
+  document.getElementById('hdr-total').textContent=products.length;
+  document.getElementById('hdr-bs').textContent=products.filter(p=>p.status==='Best Seller').length;
+  document.getElementById('vcount').textContent=`${list.length} produk`;
+  if(!list.length){document.getElementById('card-list').innerHTML='<div class="empty"><div class="ico">🌸</div><p>Tidak ada produk ditemukan</p></div>';return}
+
+  document.getElementById('card-list').innerHTML=list.map(p=>{
+    const pct=Math.min(soldScore(p.sold),100);
+    const sb=p.status==='Best Seller'?'<span class="bdg b-bs">⭐ Best Seller</span>':p.status==='Habis'?'<span class="bdg b-hab">Habis</span>':'<span class="bdg b-akt">Aktif</span>';
+    const img=p.photo?`<img src="${p.photo}" alt="">`:'<span class="ni">🧕</span>';
+    // parse colors — show active only (before HABIS:)
+    const activePart=p.colors?(p.colors.split('|')[0].split('HABIS:')[0]):'';
+    const colArr=activePart?activePart.split(',').map(c=>c.trim()).filter(c=>c).slice(0,6):[];
+    const extra=activePart?activePart.split(',').length-6:0;
+    const colsHtml=colArr.length?`<div class="pcard-colors">${colArr.map(c=>`<span class="cc">${c}</span>`).join('')}${extra>0?`<span class="cc">+${extra}</span>`:''}</div>`:'';
+    return`<div class="pcard" onclick="openDetail(${p.id})">
+      <div class="pcard-main">
+        <div class="pcard-img">${img}</div>
+        <div class="pcard-body">
+          <div class="pcard-name">${p.name}</div>
+          <div class="pcard-mat">📦 ${p.material}</div>
+          <div class="badges">${sb}<span class="bdg b-cat">${p.cat}</span>${(p.variants||[]).length?`<span class="bdg b-mat">${p.variants.length} varian</span>`:''}</div>
+          <div class="pcard-bottom">
+            <div class="pcard-price">${fmtPrice(p.price)}</div>
+            <div class="pcard-meta">${p.rating?'★ '+p.rating+'<br>':''}<span style="font-size:0.65rem">${p.sold||'—'} terjual</span></div>
+          </div>
+        </div>
+      </div>${colsHtml}</div>`;
+  }).join('');
+}
+
+// ═══ DETAIL ═══
+function openDetail(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  currentId=id;currentPhotoData=p.photo||'';
+  updateHeroPhoto(p.photo);
+  const bs=document.getElementById('btn-sp');
+  if(p.shopee){bs.style.display='';bs.onclick=()=>window.open(p.shopee,'_blank')}else{bs.style.display='none'}
+  document.getElementById('det-view').style.display='';
+  document.getElementById('det-edit').style.display='none';
+  document.getElementById('dv-name').textContent=p.name;
+  document.getElementById('dv-mat').textContent=p.material;
+  document.getElementById('dv-price').textContent=fmtPrice(p.price);
+  document.getElementById('dv-sold').textContent=(p.sold?p.sold+' terjual':'')+( p.rating?' · ★ '+p.rating:'');
+  const sb2=p.status==='Best Seller'?'<span class="bdg b-bs">⭐ Best Seller</span>':p.status==='Habis'?'<span class="bdg b-hab">Habis</span>':'<span class="bdg b-akt">Aktif</span>';
+  document.getElementById('dv-badges').innerHTML=sb2+`<span class="bdg b-cat">${p.cat}</span>`;
+  document.getElementById('dv-desc').textContent=p.desc||'';
+  // Colors
+  const cb=document.getElementById('dv-colors');
+  if(p.colors&&p.colors!=='—'){
+    const parts=p.colors.split('|');
+    cb.innerHTML='<div class="cw">'+parts.map(part=>{
+      const isHabis=part.toUpperCase().includes('HABIS');
+      const cols=part.replace(/HABIS:/gi,'').split(',').map(c=>c.trim()).filter(c=>c);
+      return cols.map(c=>`<span class="cv${isHabis?' h':''}">${c}</span>`).join('');
+    }).join('')+'</div>';
+  } else {cb.innerHTML='<span style="font-size:0.75rem;color:var(--mu)">—</span>'}
+  // Variants
+  const vd=document.getElementById('dv-variants');
+  const vl=document.getElementById('var-lbl');
+  if(p.variants&&p.variants.length){
+    vl.style.display='';
+    vd.innerHTML=p.variants.map((v,i)=>`
+      <div class="acc" id="acc-${id}-${i}">
+        <div class="acc-hd" onclick="toggleAcc('acc-${id}-${i}')">
+          <div><div class="acc-vn">${v.name}</div>${v.material?`<div class="acc-vm">${v.material}</div>`:''}</div>
+          <span class="acc-arr">▾</span>
+        </div>
+        <div class="acc-bd">
+          ${v.desc?`<div class="var-desc">${v.desc}</div>`:''}
+          ${v.sizes&&v.sizes.length?`<div class="sz-acc" id="sz-${id}-${i}">
+            <div class="sz-hd" onclick="toggleSz('sz-${id}-${i}')">📏 Size Chart <span class="sz-arr">▾</span></div>
+            <div class="sz-bd">${v.sizes.map(s=>`<div class="sz-row"><span class="sz-k">${s[0]}</span><span class="sz-v">${s[1]}</span></div>`).join('')}<div style="font-size:0.63rem;color:var(--mu);margin-top:5px">*Toleransi 1-2cm</div></div>
+          </div>`:''}
+        </div>
+      </div>`).join('');
+  } else {vl.style.display='none';vd.innerHTML=''}
+  // Notes
+  const nw=document.getElementById('dv-notes-wrap');
+  if(p.notes){nw.style.display='';document.getElementById('dv-notes').textContent=p.notes}else{nw.style.display='none'}
+  document.getElementById('det-sheet').classList.add('open');
+  document.getElementById('det-body').scrollTop=0;
+}
+
+function toggleAcc(id){document.getElementById(id).classList.toggle('open')}
+function toggleSz(id){document.getElementById(id).classList.toggle('open')}
+function goShopee(){const p=products.find(x=>x.id===currentId);if(p&&p.shopee)window.open(p.shopee,'_blank')}
+function closeDetail(){document.getElementById('det-sheet').classList.remove('open')}
+
+// ═══ EDIT ═══
+function switchEdit(){
+  const p=products.find(x=>x.id===currentId);if(!p)return;
+  document.getElementById('det-view').style.display='none';
+  document.getElementById('det-edit').style.display='';
+  document.getElementById('e-name').value=p.name||'';
+  document.getElementById('e-cat').value=p.cat;
+  document.getElementById('e-status').value=p.status;
+  document.getElementById('e-material').value=p.material||'';
+  document.getElementById('e-price').value=p.price||'';
+  document.getElementById('e-sold').value=p.sold||'';
+  document.getElementById('e-rating').value=p.rating||'';
+  document.getElementById('e-shopee').value=p.shopee||'';
+  document.getElementById('e-colors').value=p.colors||'';
+  document.getElementById('e-desc').value=p.desc||'';
+  document.getElementById('e-notes').value=p.notes||'';
+  editingVariants=JSON.parse(JSON.stringify(p.variants||[]));
+  renderVarEdit();
+  document.getElementById('det-body').scrollTop=0;
+}
+function switchView(){document.getElementById('det-view').style.display='';document.getElementById('det-edit').style.display='none';openDetail(currentId)}
+
+function renderVarEdit(){
+  document.getElementById('variants-edit').innerHTML=editingVariants.map((v,i)=>`
+    <div style="border:1.5px solid var(--br);border-radius:10px;padding:12px;margin-bottom:8px;background:var(--sf2)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:0.72rem;font-weight:600;color:var(--p)">Varian ${i+1}</span>
+        <button onclick="rmVar(${i})" style="background:none;border:none;color:var(--dg);cursor:pointer;font-size:0.8rem">✕</button>
+      </div>
+      <div class="fg"><span class="fl">Nama Varian</span><input class="fi" value="${v.name||''}" oninput="upVar(${i},'name',this.value)"></div>
+      <div class="fg"><span class="fl">Deskripsi</span><textarea class="fi" oninput="upVar(${i},'desc',this.value)">${v.desc||''}</textarea></div>
+      <span class="fl">Size Chart (format: Nama|Nilai, satu per baris)</span>
+      <textarea class="fi" style="height:80px;font-size:0.75rem;margin-top:4px" oninput="upVarSz(${i},this.value)">${(v.sizes||[]).map(s=>s.join('|')).join('\n')}</textarea>
+    </div>`).join('');
+}
+function addVariant(){editingVariants.push({name:'',desc:'',sizes:[]});renderVarEdit()}
+function rmVar(i){editingVariants.splice(i,1);renderVarEdit()}
+function upVar(i,k,v){editingVariants[i][k]=v}
+function upVarSz(i,txt){editingVariants[i].sizes=txt.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a.length===2&&a[0])}
+
+function openAdd(){
+  currentId=null;currentPhotoData='';editingVariants=[];
+  updateHeroPhoto('');document.getElementById('btn-sp').style.display='none';
+  document.getElementById('det-view').style.display='none';
+  document.getElementById('det-edit').style.display='';
+  ['e-name','e-sold','e-rating','e-shopee','e-material','e-colors','e-desc','e-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('e-price').value='';
+  document.getElementById('e-cat').value='Hijab Instan';
+  document.getElementById('e-status').value='Aktif';
+  renderVarEdit();
+  document.getElementById('det-sheet').classList.add('open');
+  document.getElementById('det-body').scrollTop=0;
+}
+
+function saveProduct(){
+  const d={name:document.getElementById('e-name').value.trim(),cat:document.getElementById('e-cat').value,status:document.getElementById('e-status').value,material:document.getElementById('e-material').value.trim(),price:parseInt(document.getElementById('e-price').value)||0,sold:document.getElementById('e-sold').value.trim(),rating:document.getElementById('e-rating').value.trim(),shopee:document.getElementById('e-shopee').value.trim(),colors:document.getElementById('e-colors').value.trim(),desc:document.getElementById('e-desc').value.trim(),notes:document.getElementById('e-notes').value.trim(),photo:currentPhotoData,variants:editingVariants};
+  if(!d.name){alert('Nama series wajib diisi');return}
+  if(currentId){const i=products.findIndex(x=>x.id===currentId);if(i>=0)products[i]={...products[i],...d}}
+  else{products.push({id:Math.max(0,...products.map(p=>p.id))+1,...d})}
+  save();closeDetail();render();
+}
+
+function deleteProduct(){
+  const p=products.find(x=>x.id===currentId);
+  if(!p||!confirm(`Hapus "${p.name} (${p.material})"?`))return;
+  products=products.filter(x=>x.id!==currentId);save();closeDetail();render();
+}
+
+function updateHeroPhoto(src){const img=document.getElementById('hero-img'),ph=document.getElementById('hero-ph');if(src){img.src=src;img.style.display='';ph.style.display='none'}else{img.style.display='none';ph.style.display=''}}
+function handlePhoto(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{currentPhotoData=ev.target.result;updateHeroPhoto(currentPhotoData)};r.readAsDataURL(f);e.target.value=''}
+
+// ═══ FILTER ═══
+function openFilter(){document.getElementById('filter-sheet').classList.add('open')}
+function closeFilter(){document.getElementById('filter-sheet').classList.remove('open')}
+function toggleChip(el,g){document.querySelectorAll(`#chip-${g} .chip`).forEach(c=>c.classList.remove('sel'));el.classList.add('sel')}
+function applyFilter(){filterCat=document.querySelector('#chip-cat .chip.sel')?.dataset.val||'';filterStatus=document.querySelector('#chip-status .chip.sel')?.dataset.val||'';filterMat=document.querySelector('#chip-mat .chip.sel')?.dataset.val||'';closeFilter();render()}
+function resetFilter(){filterCat='';filterStatus='';filterMat='';document.querySelectorAll('.chip.sel').forEach(c=>c.classList.remove('sel'));document.querySelectorAll('.chip[data-val=""]').forEach(c=>c.classList.add('sel'));closeFilter();render()}
+
+// ═══ TABS ═══
+function showTab(t){
+  ['products','stats','export'].forEach((x,i)=>{document.querySelectorAll('.tab')[i].classList.toggle('active',x===t);document.getElementById('tab-'+x).style.display=x===t?'':'none'});
+  ['sbar','vbar','fab'].forEach(id=>document.getElementById(id).style.display=t==='products'?'':'none');
+  if(t==='stats')renderStats();
+}
+
+function renderStats(){
+  const cats={};products.forEach(p=>{cats[p.cat]=(cats[p.cat]||0)+1});
+  const mx=Math.max(...Object.values(cats));
+  const bs=products.filter(p=>p.status==='Best Seller').length;
+  const habis=products.filter(p=>p.status==='Habis').length;
+  const wp=products.filter(p=>p.price>0);
+  const avg=wp.length?Math.round(wp.reduce((a,b)=>a+b.price,0)/wp.length):0;
+  document.getElementById('stats-page').innerHTML=`
+    <div class="sgrid">
+      <div class="sc"><h3>Total Produk</h3><div class="sbig">${products.length}</div><div class="ssub">${Object.keys(cats).length} kategori</div></div>
+      <div class="sc"><h3>Best Seller</h3><div class="sbig">${bs}</div><div class="ssub">${Math.round(bs/products.length*100)}% dari total</div></div>
+      <div class="sc"><h3>Avg. Harga</h3><div class="sbig" style="font-size:1.2rem">${fmtPrice(avg)}</div><div class="ssub">rata-rata</div></div>
+      <div class="sc"><h3>Perlu Restock</h3><div class="sbig" style="color:var(--dg)">${habis}</div><div class="ssub">status habis</div></div>
+    </div>
+    <div class="sc"><h3>Produk per Kategori</h3>
+      ${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<div class="pi"><div class="pl"><span>${c}</span><span>${n}</span></div><div class="pb"><div class="pf" style="width:${Math.round(n/mx*100)}%"></div></div></div>`).join('')}
+    </div>
+    <div class="sc"><h3>🚨 Perlu Restock</h3>
+      ${products.filter(p=>p.status==='Habis'||p.notes?.includes('🚨')).map(p=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--br);font-size:0.78rem"><span>${p.name}<span style="color:var(--mu);font-size:0.65rem"> · ${p.material}</span></span><span class="bdg ${p.status==='Habis'?'b-hab':'b-akt'}" style="font-size:0.55rem">${p.status==='Habis'?'Habis':'Kritis'}</span></div>`).join('')}
+    </div>`;
+}
+
+// ═══ EXPORT ═══
+function exportCSV(){const h=['ID','Nama','Material','Kategori','Harga','Terjual','Status','Rating','Warna','Deskripsi','Notes','Shopee'];const r=products.map(p=>[p.id,p.name,p.material,p.cat,p.price,p.sold,p.status,p.rating,`"${(p.colors||'').replace(/"/g,'""')}"`,`"${(p.desc||'').replace(/"/g,'""')}"`,`"${(p.notes||'').replace(/"/g,'""')}"`,p.shopee||'']);download('nabillasyal_products.csv',[h,...r].map(x=>x.join(',')).join('\n'),'text/csv')}
+function exportPDF(){const w=window.open('','_blank');const rows=products.map(p=>`<tr><td><strong>${p.name}</strong><br><small style="color:#B09080">${p.material}</small></td><td>${p.cat}</td><td>Rp ${parseInt(p.price||0).toLocaleString('id-ID')}</td><td>${p.sold||'—'}</td><td><span style="padding:2px 8px;border-radius:8px;font-size:11px;background:${p.status==='Best Seller'?'#C4916B':p.status==='Habis'?'#D45C5C':'#EEF3EE'};color:${p.status==='Aktif'?'#8FA98C':'white'}">${p.status}</span></td></tr>`).join('');w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>NabillaSyal Catalog</title><style>body{font-family:'Poppins',sans-serif;padding:20px;color:#3D2C24}h1{color:#C4916B}table{width:100%;border-collapse:collapse;font-size:12px}th{background:#C4916B;color:white;padding:8px}td{padding:7px 10px;border-bottom:1px solid #EDD9CC}tr:nth-child(even){background:#FDF8F5}</style></head><body><h1>NabillaSyal — Product Catalog 2026</h1><p style="color:#B09080;font-size:12px">Total ${products.length} produk · ${new Date().toLocaleDateString('id-ID')}</p><table><thead><tr><th>Nama</th><th>Kategori</th><th>Harga</th><th>Terjual</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);w.document.close();setTimeout(()=>w.print(),500)}
+function exportJSON(){download('nabillasyal_backup.json',JSON.stringify(products,null,2),'application/json')}
+function importJSON(){document.getElementById('import-input').click()}
+function doImport(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!Array.isArray(d))throw 0;if(!confirm(`Import ${d.length} produk?`))return;products=d;save();render();alert('Berhasil! ✓')}catch{alert('File tidak valid.')}};r.readAsText(f);e.target.value=''}
+function download(fn,c,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=fn;a.click();URL.revokeObjectURL(a.href)}
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+resetFilter();render();
+</script>
+</body>
+</html>
